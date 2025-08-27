@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Password Generator</title>
+    <style>
+        :root {
+            --primary: #4a6fa5;
+            --primary-dark: #345280;
+            --secondary: #6d98ba;
+            --light: #f5f7fa;
+            --dark: #2c3e50;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --gray: #95a5a6;
+            --card-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            background-color: #f0f2f5;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+        }
+        
+        .card-header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .card-body {
+            padding: 25px;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        h1, h2, h3 {
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+        
+        h1 {
+            font-size: 1.8rem;
+        }
+        
+        h2 {
+            font-size: 1.4rem;
+            color: var(--primary);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .range-value {
+            display: inline-block;
+            width: 50px;
+            text-align: center;
+            font-weight: bold;
+            background: var(--light);
+            padding: 3px 8px;
+            border-radius: 4px;
+            margin-left: 10px;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .checkbox-group input[type="checkbox"] {
+            margin-right: 10px;
+        }
+        
+        .helper-text {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-top: 3px;
+            margin-left: 28px;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        
+        .btn:hover {
+            background: var(--primary-dark);
+        }
+        
+        .btn-secondary {
+            background: var(--secondary);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--primary);
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .btn-success {
+            background: var(--success);
+        }
+        
+        .btn-success:hover {
+            background: #27ae60;
+        }
+        
+        .password-display {
+            display: flex;
+            margin-bottom: 15px;
+        }
+        
+        .password-field {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px 0 0 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            background: var(--light);
+        }
+        
+        .password-actions {
+            display: flex;
+        }
+        
+        .password-actions button {
+            border-radius: 0;
+            border-left: none;
+        }
+        
+        .password-actions button:last-child {
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .strength-meter {
+            height: 10px;
+            background: #eee;
+            border-radius: 5px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .strength-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s, background 0.3s;
+            border-radius: 5px;
+        }
+        
+        .strength-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+        }
+        
+        .entropy-info {
+            background: var(--light);
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+        }
+        
+        .quick-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .history {
+            margin-top: 25px;
+        }
+        
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: var(--light);
+            margin-bottom: 8px;
+            border-radius: 5px;
+        }
+        
+        .history-password {
+            font-family: 'Courier New', monospace;
+            flex: 1;
+            margin-right: 10px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .history-actions {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--dark);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 5px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+        }
+        
+        .toast.show {
+            opacity: 1;
+        }
+        
+        .error {
+            color: var(--danger);
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+        
+        @media (max-width: 600px) {
+            .password-display {
+                flex-direction: column;
+            }
+            
+            .password-field {
+                border-radius: 5px 5px 0 0;
+            }
+            
+            .password-actions {
+                width: 100%;
+            }
+            
+            .password-actions button {
+                flex: 1;
+                border-radius: 0;
+                border-left: 1px solid rgba(255, 255, 255, 0.2);
+            }
+            
+            .password-actions button:first-child {
+                border-left: none;
+            }
+            
+            .password-actions button:last-child {
+                border-radius: 0 0 5px 5px;
+            }
+            
+            .quick-options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <h1>Secure Password Generator</h1>
+            </div>
+            
+            <div class="card-body">
+                <!-- Quick Options -->
+                <div class="section">
+                    <h2>Quick Options</h2>
+                    <div class="quick-options">
+                        <button class="btn btn-secondary" id="quick-basic">12 chars - Basic</button>
+                        <button class="btn" id="quick-strong">16 chars - Strong</button>
+                        <button class="btn btn-secondary" id="quick-paranoid">24 chars - Paranoid</button>
+                    </div>
+                </div>
+                
+                <!-- Password Display -->
+                <div class="section">
+                    <h2>Your Password</h2>
+                    <div class="password-display">
+                        <input type="password" class="password-field" id="password-output" readonly>
+                        <div class="password-actions">
+                            <button class="btn" id="copy-btn" title="Copy to clipboard">Copy</button>
+                            <button class="btn" id="reveal-btn" title="Reveal password">Show</button>
+                        </div>
+                    </div>
+                    
+                    <div class="strength-meter">
+                        <div class="strength-fill" id="strength-meter"></div>
+                    </div>
+                    
+                    <div class="strength-labels">
+                        <span>Very Weak</span>
+                        <span>Weak</span>
+                        <span>Medium</span>
+                        <span>Strong</span>
+                        <span>Excellent</span>
+                    </div>
+                    
+                    <div class="entropy-info" id="entropy-info">
+                        Entropy: <span id="entropy-value">0</span> bits
+                        <div id="entropy-explanation">Select character sets to calculate entropy.</div>
+                    </div>
+                </div>
+                
+                <!-- Options -->
+                <div class="section">
+                    <h2>Options</h2>
+                    
+                    <div class="form-group">
+                        <label for="length-range">Password Length: <span class="range-value" id="length-value">16</span></label>
+                        <input type="range" id="length-range" min="6" max="128" value="16">
+                    </div>
+                    
+                    <div class="form-group">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="lowercase" checked>
+                            <label for="lowercase">Lowercase (a-z)</label>
+                        </div>
+                        
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="uppercase" checked>
+                            <label for="uppercase">Uppercase (A-Z)</label>
+                        </div>
+                        
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="numbers" checked>
+                            <label for="numbers">Numbers (0-9)</label>
+                        </div>
+                        
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="symbols" checked>
+                            <label for="symbols">Symbols (!@#$% etc.)</label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="exclude-ambiguous">
+                            <label for="exclude-ambiguous">Exclude ambiguous characters</label>
+                        </div>
+                        <div class="helper-text">Ambiguous chars: 0 O o 1 l I |</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="avoid-repeats">
+                            <label for="avoid-repeats">Avoid repeating characters</label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="ensure-each-type" checked>
+                            <label for="ensure-each-type">Ensure at least one character from each selected set</label>
+                        </div>
+                    </div>
+                    
+                    <div id="error-message" class="error"></div>
+                    
+                    <button class="btn" id="generate-btn" style="width: 100%; margin-top: 15px;">Generate Password</button>
+                </div>
+                
+                <!-- History -->
+                <div class="section history">
+                    <h2>History (Last 5)</h2>
+                    <div id="history-list"></div>
+                    <div class="history-actions" style="margin-top: 10px;">
+                        <button class="btn btn-secondary" id="download-btn">Download as TXT</button>
+                        <button class="btn btn-danger" id="clear-history-btn">Clear History</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="toast" id="toast">Copied to clipboard!</div>
+    
+    <script>
+        // DOM Elements
+        const passwordOutput = document.getElementById('password-output');
+        const copyBtn = document.getElementById('copy-btn');
+        const revealBtn = document.getElementById('reveal-btn');
+        const generateBtn = document.getElementById('generate-btn');
+        const lengthRange = document.getElementById('length-range');
+        const lengthValue = document.getElementById('length-value');
+        const strengthMeter = document.getElementById('strength-meter');
+        const entropyValue = document.getElementById('entropy-value');
+        const entropyExplanation = document.getElementById('entropy-explanation');
+        const errorMessage = document.getElementById('error-message');
+        const historyList = document.getElementById('history-list');
+        const clearHistoryBtn = document.getElementById('clear-history-btn');
+        const downloadBtn = document.getElementById('download-btn');
+        const toast = document.getElementById('toast');
+        
+        // Quick option buttons
+        const quickBasic = document.getElementById('quick-basic');
+        const quickStrong = document.getElementById('quick-strong');
+        const quickParanoid = document.getElementById('quick-paranoid');
+        
+        // Character sets
+        const characterSets = {
+            lowercase: 'abcdefghijklmnopqrstuvwxyz',
+            uppercase: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+            numbers: '0123456789',
+            symbols: '!@#$%^&*()-_=+[]{};:\'",.<>/?\\|~'
+        };
+        
+        // Ambiguous characters to exclude
+        const ambiguousChars = '0Oo1lI|';
+        
+        // Password history (stored in session)
+        let passwordHistory = [];
+        
+        // Initialize the app
+        function init() {
+            // Set up event listeners
+            lengthRange.addEventListener('input', updateLengthValue);
+            generateBtn.addEventListener('click', generatePassword);
+            copyBtn.addEventListener('click', copyPassword);
+            revealBtn.addEventListener('click', toggleReveal);
+            clearHistoryBtn.addEventListener('click', clearHistory);
+            downloadBtn.addEventListener('click', downloadPassword);
+            
+            // Quick options
+            quickBasic.addEventListener('click', () => setQuickOptions(12, true, true, true, false));
+            quickStrong.addEventListener('click', () => setQuickOptions(16, true, true, true, true));
+            quickParanoid.addEventListener('click', () => setQuickOptions(24, true, true, true, true));
+            
+            // Generate initial password
+            generatePassword();
+        }
+        
+        // Update the displayed length value when slider changes
+        function updateLengthValue() {
+            lengthValue.textContent = lengthRange.value;
+        }
+        
+        // Get options from UI
+        function getOptionsFromUI() {
+            return {
+                length: parseInt(lengthRange.value),
+                lowercase: document.getElementById('lowercase').checked,
+                uppercase: document.getElementById('uppercase').checked,
+                numbers: document.getElementById('numbers').checked,
+                symbols: document.getElementById('symbols').checked,
+                excludeAmbiguous: document.getElementById('exclude-ambiguous').checked,
+                avoidRepeats: document.getElementById('avoid-repeats').checked,
+                ensureEachType: document.getElementById('ensure-each-type').checked
+            };
+        }
+        
+        // Build character set based on options
+        function buildCharset(options) {
+            let charset = '';
+            
+            if (options.lowercase) {
+                charset += characterSets.lowercase;
+            }
+            
+            if (options.uppercase) {
+                charset += characterSets.uppercase;
+            }
+            
+            if (options.numbers) {
+                charset += characterSets.numbers;
+            }
+            
+            if (options.symbols) {
+                charset += characterSets.symbols;
+            }
+            
+            // Remove ambiguous characters if requested
+            if (options.excludeAmbiguous) {
+                for (const char of ambiguousChars) {
+                    charset = charset.replace(char, '');
+                }
+            }
+            
+            return charset;
+        }
+        
+        // Generate a random password
+        function generatePassword() {
+            errorMessage.textContent = '';
+            
+            const options = getOptionsFromUI();
+            const charset = buildCharset(options);
+            
+            // Validate options
+            if (charset.length === 0) {
+                errorMessage.textContent = 'Select at least one character type.';
+                return;
+            }
+            
+            if (options.avoidRepeats && options.length > charset.length) {
+                errorMessage.textContent = `Cannot avoid repeats with length greater than character set size (${charset.length}).`;
+                return;
+            }
+            
+            // Generate the password
+            let password = '';
+            const randomValues = new Uint32Array(options.length);
+            window.crypto.getRandomValues(randomValues);
+            
+            // Generate the base password
+            for (let i = 0; i < options.length; i++) {
+                if (options.avoidRepeats && i > 0) {
+                    // Remove the last character from the available charset to avoid repeats
+                    const lastChar = password[password.length - 1];
+                    const availableCharset = charset.replace(lastChar, '');
+                    const randomIndex = randomValues[i] % availableCharset.length;
+                    password += availableCharset[randomIndex];
+                } else {
+                    const randomIndex = randomValues[i] % charset.length;
+                    password += charset[randomIndex];
+                }
+            }
+            
+            // Ensure at least one character from each selected type if requested
+            if (options.ensureEachType) {
+                password = ensureCharacterTypes(password, options);
+            }
+            
+            // Display the password
+            passwordOutput.value = password;
+            
+            // Calculate and display strength
+            updatePasswordStrength(password, charset);
+            
+            // Add to history
+            addToHistory(password);
+        }
+        
+        // Ensure at least one character from each selected type is included
+        function ensureCharacterTypes(password, options) {
+            let newPassword = password.split('');
+            
+            // Check for missing character types and fix them
+            if (options.lowercase && !hasCharacterType(password, characterSets.lowercase)) {
+                const randomIndex = getRandomIndex(password.length);
+                const randomChar = getRandomChar(characterSets.lowercase);
+                newPassword[randomIndex] = randomChar;
+            }
+            
+            if (options.uppercase && !hasCharacterType(password, characterSets.uppercase)) {
+                const randomIndex = getRandomIndex(password.length);
+                const randomChar = getRandomChar(characterSets.uppercase);
+                newPassword[randomIndex] = randomChar;
+            }
+            
+            if (options.numbers && !hasCharacterType(password, characterSets.numbers)) {
+                const randomIndex = getRandomIndex(password.length);
+                const randomChar = getRandomChar(characterSets.numbers);
+                newPassword[randomIndex] = randomChar;
+            }
+            
+            if (options.symbols && !hasCharacterType(password, characterSets.symbols)) {
+                const randomIndex = getRandomIndex(password.length);
+                const randomChar = getRandomChar(characterSets.symbols);
+                newPassword[randomIndex] = randomChar;
+            }
+            
+            return newPassword.join('');
+        }
+        
+        // Check if password has at least one character from a set
+        function hasCharacterType(password, charset) {
+            for (const char of charset) {
+                if (password.includes(char)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+        
+        // Get a random index within a range
+        function getRandomIndex(max) {
+            const randomValues = new Uint32Array(1);
+            window.crypto.getRandomValues(randomValues);
+            return randomValues[0] % max;
+        }
+        
+        // Get a random character from a string
+        function getRandomChar(charset) {
+            const randomValues = new Uint32Array(1);
+            window.crypto.getRandomValues(randomValues);
+            return charset[randomValues[0] % charset.length];
+        }
+        
+        // Calculate password entropy
+        function calculateEntropy(length, charsetSize) {
+            return Math.round(length * Math.log2(charsetSize));
+        }
+        
+        // Assess password strength based on entropy
+        function assessStrength(entropy) {
+            if (entropy < 40) return { strength: 0, label: "Very Weak" };
+            if (entropy < 60) return { strength: 25, label: "Weak" };
+            if (entropy < 80) return { strength: 50, label: "Medium" };
+            if (entropy < 100) return { strength: 75, label: "Strong" };
+            return { strength: 100, label: "Excellent" };
+        }
+        
+        // Update password strength meter and info
+        function updatePasswordStrength(password, charset) {
+            const entropy = calculateEntropy(password.length, charset.length);
+            const strength = assessStrength(entropy);
+            
+            // Update strength meter
+            strengthMeter.style.width = strength.strength + '%';
+            
+            // Set color based on strength
+            if (strength.strength <= 25) {
+                strengthMeter.style.background = '#e74c3c'; // Red
+            } else if (strength.strength <= 50) {
+                strengthMeter.style.background = '#f39c12'; // Orange
+            } else if (strength.strength <= 75) {
+                strengthMeter.style.background = '#3498db'; // Blue
+            } else {
+                strengthMeter.style.background = '#2ecc71'; // Green
+            }
+            
+            // Update entropy info
+            entropyValue.textContent = entropy;
+            entropyExplanation.textContent = `Based on ${password.length} characters and a set of ${charset.length} possible characters.`;
+        }
+        
+        // Copy password to clipboard
+        function copyPassword() {
+            if (!passwordOutput.value) return;
+            
+            try {
+                navigator.clipboard.writeText(passwordOutput.value).then(() => {
+                    showToast('Copied to clipboard!');
+                }).catch(() => {
+                    // Fallback for older browsers
+                    passwordOutput.select();
+                    document.execCommand('copy');
+                    showToast('Copied to clipboard!');
+                });
+            } catch (error) {
+                // Final fallback
+                passwordOutput.select();
+                document.execCommand('copy');
+                showToast('Copied to clipboard!');
+            }
+        }
+        
+        // Toggle password visibility
+        function toggleReveal() {
+            if (passwordOutput.type === 'password') {
+                passwordOutput.type = 'text';
+                revealBtn.textContent = 'Hide';
+            } else {
+                passwordOutput.type = 'password';
+                revealBtn.textContent = 'Show';
+            }
+        }
+        
+        // Add password to history
+        function addToHistory(password) {
+            // Add to beginning of array
+            passwordHistory.unshift({
+                password: password,
+                timestamp: new Date().toLocaleTimeString()
+            });
+            
+            // Keep only last 5
+            if (passwordHistory.length > 5) {
+                passwordHistory.pop();
+            }
+            
+            updateHistoryDisplay();
+        }
+        
+        // Update history display
+        function updateHistoryDisplay() {
+            historyList.innerHTML = '';
+            
+            if (passwordHistory.length === 0) {
+                historyList.innerHTML = '<p>No history yet. Generate some passwords!</p>';
+                return;
+            }
+            
+            passwordHistory.forEach((item, index) => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                
+                historyItem.innerHTML = `
+                    <div class="history-password" title="${item.password}">${item.password}</div>
+                    <div class="history-actions">
+                        <button class="btn btn-secondary history-copy" data-index="${index}" title="Copy">Copy</button>
+                        <button class="btn history-regenerate" data-index="${index}" title="Re-generate">Re-gen</button>
+                    </div>
+                `;
+                
+                historyList.appendChild(historyItem);
+            });
+            
+            // Add event listeners to history buttons
+            document.querySelectorAll('.history-copy').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = e.target.getAttribute('data-index');
+                    navigator.clipboard.writeText(passwordHistory[index].password);
+                    showToast('Copied to clipboard!');
+                });
+            });
+            
+            document.querySelectorAll('.history-regenerate').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const index = e.target.getAttribute('data-index');
+                    passwordOutput.value = passwordHistory[index].password;
+                    passwordOutput.type = 'password';
+                    revealBtn.textContent = 'Show';
+                    
+                    // Calculate charset for strength calculation
+                    const options = getOptionsFromUI();
+                    const charset = buildCharset(options);
+                    updatePasswordStrength(passwordHistory[index].password, charset);
+                });
+            });
+        }
+        
+        // Clear history
+        function clearHistory() {
+            passwordHistory = [];
+            updateHistoryDisplay();
+        }
+        
+        // Download password as text file
+        function downloadPassword() {
+            if (!passwordOutput.value) return;
+            
+            const blob = new Blob([passwordOutput.value], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'password.txt';
+            a.click();
+            
+            URL.revokeObjectURL(url);
+        }
+        
+        // Show toast notification
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+        
+        // Set quick options
+        function setQuickOptions(length, lower, upper, numbers, symbols) {
+            lengthRange.value = length;
+            lengthValue.textContent = length;
+            
+            document.getElementById('lowercase').checked = lower;
+            document.getElementById('uppercase').checked = upper;
+            document.getElementById('numbers').checked = numbers;
+            document.getElementById('symbols').checked = symbols;
+            
+            generatePassword();
+        }
+        
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
